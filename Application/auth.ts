@@ -7,14 +7,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/login",
   },
   callbacks: {
-    async signIn({ user }) {
-      const allowedEmails = (process.env.BOARD_EMAILS ?? "")
-        .split(",")
-        .map((email) => email.trim().toLowerCase())
-        .filter(Boolean);
+  async signIn({ profile }) {
+    const allowedUsers = (process.env.BOARD_GITHUB_USERS ?? "")
+      .split(",")
+      .map((username) => username.trim().toLowerCase())
+      .filter(Boolean);
 
-      if (!user.email) return false;
-      return allowedEmails.includes(user.email.toLowerCase());
-    },
+    const githubUsername =
+      typeof profile?.login === "string" ? profile.login.toLowerCase() : "";
+
+    return allowedUsers.includes(githubUsername);
   },
-});
+}
